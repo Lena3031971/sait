@@ -1,0 +1,764 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный тест: Основы эффективного промптинга</title>
+    <!-- Интерактивный рабочий лист по теме „Основы эффективного промптинга“. Включает словари, 100‑вопросную базу, 25 случайных вопросов за тест, таймер 20 мин, критерии оценок и адаптивное оформление. -->
+    <style>
+        /* === ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ === */
+        :root {
+            --bg-color: #e0f7fa; /* Ярко-голубой фон */
+            --text-color: #1a237e; /* Темно-синий текст для контраста */
+            --accent-color: #00bcd4; /* Основной голубой/бирюзовый */
+            --accent-dark: #00838f;
+            --card-bg: #ffffff;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --font-main: 'Segoe UI', Roboto, Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            /* Декоративный фон: точки и полупрозрачные символы промптинга (AI, >_, {}, prompt) */
+            background-image: 
+                radial-gradient(#80deea 2px, transparent 2px),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Ctext x='20' y='60' font-size='30' fill='%23b2ebf2' opacity='0.6' font-family='monospace'%3E>_ AI%3C/text%3E%3Ctext x='180' y='150' font-size='24' fill='%23b2ebf2' opacity='0.5' font-family='sans-serif'%3Eprompt...%3C/text%3E%3Crect x='40' y='180' width='100' height='60' rx='10' stroke='%23b2ebf2' stroke-width='3' fill='none' opacity='0.4'/%3E%3Ccircle cx='250' cy='250' r='30' stroke='%23b2ebf2' stroke-width='3' fill='none' opacity='0.4'/%3E%3Cpath d='M230 250 L270 250 M250 230 L250 270' stroke='%23b2ebf2' stroke-width='3' opacity='0.4'/%3E%3C/svg%3E");
+            background-size: 30px 30px, 400px 400px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* === ЗАГОЛОВОК === */
+        h1 {
+            text-align: center;
+            color: #006064;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 3px rgba(255,255,255,0.8);
+            letter-spacing: 1px;
+        }
+
+        /* === КАРТОЧКИ === */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 131, 143, 0.15);
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 10;
+            border-top: 5px solid var(--accent-color);
+        }
+
+        /* === ПОЛЯ ВВОДА (РЕГИСТРАЦИЯ) === */
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--accent-dark);
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #b2ebf2;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus {
+            border-color: var(--accent-color);
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 188, 212, 0.5);
+        }
+
+        /* === СЛОВАРИК === */
+        .dictionary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .dict-item {
+            background: #e0f7fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid var(--accent-dark);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .dict-term {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #006064;
+            margin-bottom: 5px;
+        }
+        .formula-box {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #d84315;
+            margin-top: 8px;
+            display: block;
+            background: #fff;
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px dashed #ffccbc;
+        }
+
+        /* === КНОПКИ === */
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+            display: block;
+            margin: 20px auto;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 188, 212, 0.3);
+        }
+        .btn:hover {
+            background-color: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 188, 212, 0.4);
+        }
+        .btn:disabled {
+            background-color: #cfd8dc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* === ИНТЕРФЕЙС ТЕСТА === */
+        #test-interface {
+            display: none;
+        }
+
+        .timer-bar {
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #00838f, #00acc1);
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 100;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .question-card {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-header {
+            font-size: 1.15rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: #004d40;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+        .options-list li {
+            margin-bottom: 10px;
+        }
+        .options-list label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #e0f2f1;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .options-list label:hover {
+            background: #f5fcfc;
+            border-color: var(--accent-color);
+        }
+        .options-list input {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: var(--accent-color);
+        }
+
+        /* Поля ввода для задач */
+        .calc-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .calc-inputs input {
+            padding: 10px;
+            border: 2px solid #b2ebf2;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .calc-inputs input:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        /* Кнопка проверки */
+        .check-btn {
+            background: #0277bd;
+            margin-top: 10px;
+            padding: 10px 25px;
+            font-size: 0.95rem;
+        }
+        .check-btn:hover {
+            background: #01579b;
+        }
+        
+        /* Обратная связь */
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+            font-weight: 500;
+        }
+        .feedback.correct {
+            background: #e8f5e9;
+            border: 1px solid var(--success-color);
+            color: #1b5e20;
+        }
+        .feedback.incorrect {
+            background: #ffebee;
+            border: 1px solid var(--error-color);
+            color: #b71c1c;
+        }
+
+        /* === РЕЗУЛЬТАТЫ === */
+        #result-screen {
+            display: none;
+            text-align: center;
+        }
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00bcd4, #00838f);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 25px rgba(0, 131, 143, 0.4);
+        }
+        .grade-text {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .recommendation {
+            font-style: italic;
+            color: #37474f;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        /* === АДАПТИВНОСТЬ === */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .card { padding: 15px; }
+            .dictionary-grid { grid-template-columns: 1fr; }
+            .timer-bar { font-size: 1.2rem; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🤖 Основы эффективного промптинга</h1>
+
+    <!-- Блок регистрации -->
+    <div id="login-block" class="card">
+        <h2 style="margin-top: 0; color: var(--accent-dark);">Регистрация студента</h2>
+        <div class="input-group">
+            <label for="student-name">ФИО студента:</label>
+            <input type="text" id="student-name" placeholder="Иванов Иван Иванович">
+        </div>
+        <div class="input-group">
+            <label for="group-number">№ группы:</label>
+            <input type="text" id="group-number" placeholder="Например: 101-ИТ">
+        </div>
+        <button class="btn" onclick="startApp()">Начать тест</button>
+        <p id="login-error" style="color: var(--error-color); text-align: center; display: none; font-weight: bold;">Заполните все поля для начала работы!</p>
+    </div>
+
+    <!-- Словарик по теме -->
+    <div id="dictionary-block" class="card">
+        <h2 style="margin-top: 0; color: var(--accent-dark);">📚 Словарик по теме «Промптинг»</h2>
+        <div class="dictionary-grid">
+            <div class="dict-item">
+                <div class="dict-term">Промпт (Prompt)</div>
+                Текстовый запрос или инструкция, которую пользователь вводит в нейросеть (LLM) для получения нужного результата.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Промптинг / Промпт-инжиниринг</div>
+                Искусство и методология составления эффективных запросов к ИИ для управления его ответами.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">LLM (Large Language Model)</div>
+                Большая языковая модель — тип ИИ, обученный на огромных массивах текста для понимания и генерации языка.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Токен (Token)</div>
+                Минимальная единица текста, которую обрабатывает нейросеть (часть слова, слово или знак препинания).
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Zero-shot (Нулевой выстрел)</div>
+                Задача модели без предоставления примеров. Модель опирается только на свои базовые знания.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Few-shot (Несколько выстрелов)</div>
+                Метод, при котором в промпт включаются 2-5 примеров того, как нужно выполнить задачу.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Chain-of-Thought (CoT)</div>
+                Техника «цепочка рассуждений»: просьба к модели объяснять ход мыслей шаг за шагом перед выдачей ответа.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Галлюцинация (Hallucination)</div>
+                Ситуация, когда ИИ уверенно генерирует ложную, выдуманную или не относящуюся к делу информацию.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Температура (Temperature)</div>
+                Параметр настройки (от 0 до 2), определяющий креативность/случайность ответов модели.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Контекстное окно</div>
+                Максимальное количество токенов (вход + выход), которое модель может обработать за один раз.
+            </div>
+            <div class="dict-item">
+                <div class="dict-term">Роль (Role / System Prompt)</div>
+                Инструкция, задающая модели амплуа (например, "Ты — опытный Python-разработчик").
+            </div>
+            <div class="dict-item">
+                <span class="formula-box">[Роль] + [Задача] + [Контекст] + [Формат]</span>
+                <small>Базовая формула идеального промпта</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Интерфейс теста -->
+    <div id="test-interface">
+        <div class="timer-bar">⏳ Осталось времени: <span id="timer">20:00</span></div>
+        <div id="questions-container">
+            <!-- Вопросы генерируются JS -->
+        </div>
+    </div>
+
+    <!-- Экран результатов -->
+    <div id="result-screen" class="card">
+        <h2 style="color: var(--accent-dark);">Результаты тестирования</h2>
+        <div class="score-circle" id="final-score">0</div>
+        <div class="grade-text" id="final-grade"></div>
+        <p id="final-recommendation" class="recommendation"></p>
+        <button class="btn" onclick="location.reload()">Пройти заново</button>
+    </div>
+</div>
+
+<script>
+/**
+ * БАЗА ДАННЫХ ВОПРОСОВ (100 штук)
+ * Тема: Основы эффективного промптинга
+ * Типы: 
+ * 'calc' - задача с вводом числа (и единиц)
+ * 'fill' - заполнение пропуска (выбор слова)
+ * 'radio' - один правильный ответ
+ * 'multi' - несколько правильных ответов
+ */
+const questionBank = [
+    // --- ЗАДАЧИ (CALC) ~25 шт ---
+    // В контексте промптинга "задачи" связаны с подсчетом токенов, стоимости, длины и т.д.
+    {type: 'calc', q: 'В английском языке 1 токен ≈ 4 символа. Сколько примерно токенов в слове "Prompting" (9 символов)? Округлите до целого.', a: 2, unit: 'токена', hint: '9 / 4 = 2.25'},
+    {type: 'calc', q: 'API стоит $0.01 за 1000 токенов. Вы отправили запрос на 5000 токенов. Какова стоимость в центах?', a: 5, unit: 'центов', hint: '(5000/1000)*0.01$ = 0.05$ = 5 центов'},
+    {type: 'calc', q: 'Контекстное окно модели 4096 токенов. Системный промпт занял 150, ваш запрос 800. Сколько токенов осталось на ответ?', a: 3146, unit: 'токенов', hint: '4096 - 150 - 800'},
+    {type: 'calc', q: 'При температуре 0.7 модель выдала ответ. Если увеличить температуру в 2 раза, какое значение получится?', a: 1.4, unit: '', hint: '0.7 * 2'},
+    {type: 'calc', q: 'Вы написали промпт из 40 слов. В среднем 1 слово = 1.3 токена. Сколько это токенов? (Округлить до целого)', a: 52, unit: 'токена', hint: '40 * 1.3 = 52'},
+    {type: 'calc', q: 'Модель генерирует 20 токенов в секунду. Ответ содержит 100 токенов. Сколько секунд займет генерация?', a: 5, unit: 'секунд', hint: '100 / 20'},
+    {type: 'calc', q: 'Для Few-shot промптинга вам нужно 3 примера. Каждый пример занимает 50 токенов. Сколько токенов займут только примеры?', a: 150, unit: 'токенов', hint: '3 * 50'},
+    {type: 'calc', q: 'Студент отправил 10 запросов. В каждом 200 токенов. Какой общий расход токенов?', a: 2000, unit: 'токенов', hint: '10 * 200'},
+    {type: 'calc', q: 'Ограничение API — 100 запросов в минуту. Вы делаете 2 запроса в секунду. Через сколько секунд вы исчерпаете лимит?', a: 50, unit: 'секунд', hint: '100 / 2 = 50'},
+    {type: 'calc', q: 'Размер промпта 1024 байта. Переведите в килобайты (КБ).', a: 1, unit: 'КБ', hint: '1024 / 1024'},
+    {type: 'calc', q: 'Если 1 русское слово ≈ 1.5 токена, сколько токенов во фразе из 10 слов?', a: 15, unit: 'токенов', hint: '10 * 1.5'},
+    {type: 'calc', q: 'Стоимость 1 млн токенов = $2. Сколько стоит 1000 токенов в центах?', a: 0.2, unit: 'цента', hint: '2$ / 1000 = 0.002$ = 0.2 цента'},
+    {type: 'calc', q: 'Модель имеет контекстное окно 8k токенов. Чему равно k, если всего 8192 токена? (Найдите множитель k)', a: 1024, unit: '', hint: '8192 / 8'},
+    {type: 'calc', q: 'Вы сократили промпт с 500 до 300 токенов. На сколько процентов уменьшилась длина? (Целое число)', a: 40, unit: '%', hint: '(200/500)*100'},
+    {type: 'calc', q: 'При few-shot использовано 4 примера. При zero-shot — 0. На сколько примеров больше в few-shot?', a: 4, unit: 'примера', hint: '4 - 0'},
+    {type: 'calc', q: 'Генерация 1 страницы текста = 500 токенов. Сколько страниц можно сгенерировать на 2000 токенов?', a: 4, unit: 'страницы', hint: '2000 / 500'},
+    {type: 'calc', q: 'Задержка сети 100 мс, генерация 400 мс. Общее время ответа в миллисекундах?', a: 500, unit: 'мс', hint: '100 + 400'},
+    {type: 'calc', q: 'Вам нужно перевести 1000 слов. Модель переводит 250 слов за 1 запрос. Сколько запросов потребуется?', a: 4, unit: 'запроса', hint: '1000 / 250'},
+    {type: 'calc', q: 'Из 50 ответов модели 5 оказались галлюцинациями. Какой процент ошибок? (Целое число)', a: 10, unit: '%', hint: '(5/50)*100'},
+    {type: 'calc', q: 'Длина системного промпта 100 токенов, пользовательского 400. Во сколько раз пользовательский длиннее?', a: 4, unit: 'раза', hint: '400 / 100'},
+    {type: 'calc', q: 'Температура 0.1. Если умножить её на 10, какое значение получится?', a: 1, unit: '', hint: '0.1 * 10'},
+    {type: 'calc', q: 'API возвращает 10 токенов в секунду. Сколько токенов вернется за 1 минуту?', a: 600, unit: 'токенов', hint: '10 * 60'},
+    {type: 'calc', q: 'Вы потратили 50 центов. 1 запрос стоит 5 центов. Сколько запросов вы сделали?', a: 10, unit: 'запросов', hint: '50 / 5'},
+    {type: 'calc', q: 'Контекстное окно 128000 токенов. Сколько это примерно в тысячах (k)?', a: 128, unit: 'k', hint: '128000 / 1000'},
+    {type: 'calc', q: 'Промпт состоит из 3 частей: роль (20 токенов), задача (50), формат (30). Итого токенов?', a: 100, unit: 'токенов', hint: '20 + 50 + 30'},
+
+    // --- ВЫБОР ОДНОГО ОТВЕТА (RADIO) ~40 шт ---
+    {type: 'radio', q: 'Что такое промпт (prompt)?', options: ['Тип нейросети', 'Текстовый запрос или инструкция для ИИ', 'Программный код', 'База данных'], correct: 1},
+    {type: 'radio', q: 'Какая техника предполагает предоставление модели нескольких примеров в самом запросе?', options: ['Zero-shot', 'One-shot', 'Few-shot', 'Fine-tuning'], correct: 2},
+    {type: 'radio', q: 'Что означает параметр "Температура" (Temperature) равный 0?', options: ['Максимальная креативность', 'Детерминированный (точный) ответ', 'Ошибка системы', 'Отключение модели'], correct: 1},
+    {type: 'radio', q: 'Как называется ситуация, когда ИИ выдает правдоподобную, но ложную информацию?', options: ['Иллюзия', 'Галлюцинация', 'Фантазия', 'Баг'], correct: 1},
+    {type: 'radio', q: 'Что такое Chain-of-Thought (CoT) промптинг?', options: ['Цепочка серверов', 'Просьба к модели рассуждать шаг за шагом', 'Связка нескольких нейросетей', 'Метод шифрования'], correct: 1},
+    {type: 'radio', q: 'Какой элемент НЕ является частью хорошей структуры промпта?', options: ['Роль', 'Контекст', 'Пароль от Wi-Fi', 'Формат вывода'], correct: 2},
+    {type: 'radio', q: 'Что такое "системный промпт" (System Prompt)?', options: ['Сообщение об ошибке Windows', 'Инструкция, задающая поведение и роль модели', 'Запрос пользователя', 'Ответ ИИ'], correct: 1},
+    {type: 'radio', q: 'Для чего используется параметр "Max tokens"?', options: ['Для ускорения интернета', 'Для ограничения длины ответа модели', 'Для увеличения памяти ПК', 'Для смены языка'], correct: 1},
+    {type: 'radio', q: 'Что такое LLM?', options: ['Local LAN Manager', 'Large Language Model', 'Low Level Machine', 'Logical Loop Method'], correct: 1},
+    {type: 'radio', q: 'Какой подход лучше для перевода специфического юридического текста?', options: ['Zero-shot', 'Few-shot с примерами юридических переводов', 'Просто написать "Переведи"', 'Установить температуру 2.0'], correct: 1},
+    {type: 'radio', q: 'Что произойдет, если задать слишком высокую температуру (например, 1.5-2.0)?', options: ['Ответ будет максимально точным', 'Ответ станет очень случайным и бессвязным', 'Модель сломается', 'Ускорится генерация'], correct: 1},
+    {type: 'radio', q: 'Что такое "контекстное окно"?', options: ['Окно браузера', 'Максимальный объем текста, который модель помнит в рамках одного диалога', 'Размер экрана', 'Память жесткого диска'], correct: 1},
+    {type: 'radio', q: 'Какую роль играет "Persona" (Роль) в промпте?', options: ['Не играет никакой роли', 'Задает стиль, тон и экспертность ответов модели', 'Шифрует запрос', 'Уменьшает размер токенов'], correct: 1},
+    {type: 'radio', q: 'Что такое Token в контексте LLM?', options: ['Жетон для метро', 'Минимальная единица обработки текста (слово или часть слова)', 'Ключ доступа к API', 'Тип нейросети'], correct: 1},
+    {type: 'radio', q: 'Какой метод позволяет изменить поведение модели без переобучения её весов?', options: ['Fine-tuning', 'Prompt Engineering', 'Hardware upgrade', 'Reinstall'], correct: 1},
+    {type: 'radio', q: 'Что означает Zero-shot prompting?', options: ['Модель не получила ни одного примера в запросе', 'Модель не работает', 'Запрос нулевой длины', 'Модель дала ноль ответов'], correct: 0},
+    {type: 'radio', q: 'Зачем указывать формат вывода в промпте (JSON, таблица, список)?', options: ['Это не имеет значения', 'Чтобы модель структурировала данные удобным для вас образом', 'Чтобы обойти цензуру', 'Чтобы уменьшить токены'], correct: 1},
+    {type: 'radio', q: 'Что такое "галлюцинация" модели?', options: ['Когда модель просит перерыв', 'Когда модель уверенно генерирует выдуманные факты', 'Когда модель отвечает на другом языке', 'Когда сервер перегружен'], correct: 1},
+    {type: 'radio', q: 'Какой промпт даст лучший результат для написания статьи?', options: ['"Напиши статью"', '"Напиши статью про ИИ"', '"Напиши статью на 500 слов для студентов о влиянии ИИ на образование, используй подзаголовки"', '"Сделай текст"'], correct: 2},
+    {type: 'radio', q: 'Что такое Top-p (Nucleus sampling)?', options: ['Верхний предел цены', 'Параметр, ограничивающий выбор слов определенным процентом вероятности', 'Тип процессора', 'Количество пользователей'], correct: 1},
+    {type: 'radio', q: 'Как избежать галлюцинаций при работе с фактами?', options: ['Попросить модель фантазировать', 'Попросить модель отвечать только на основе предоставленного текста', 'Увеличить температуру', 'Убрать системный промпт'], correct: 1},
+    {type: 'radio', q: 'Что такое RAG (Retrieval-Augmented Generation)?', options: ['Тип коврика для мыши', 'Метод, при котором модель ищет информацию во внешней базе перед ответом', 'Новая архитектура процессоров', 'Язык программирования'], correct: 1},
+    {type: 'radio', q: 'Почему важно быть конкретным в промптах?', options: ['Модели не понимают абстракций так же хорошо, как люди', 'Это экономит электричество', 'Это требование закона', 'Это не важно'], correct: 0},
+    {type: 'radio', q: 'Что такое "Few-shot learning" в контексте промптинга?', options: ['Обучение модели на сервере', 'Предоставление нескольких примеров прямо в тексте запроса', 'Быстрая генерация картинок', 'Маленький размер модели'], correct: 1},
+    {type: 'radio', q: 'Какой разделитель часто используют для отделения инструкций от текста в промпте?', options: ['Тройные кавычки """ или теги <text>', 'Только пробел', 'Никакой', 'Смайлики'], correct: 0},
+    {type: 'radio', q: 'Что произойдет, если превысить лимит контекстного окна?', options: ['Компьютер взорвется', 'Модель выдаст ошибку или "забудет" начало диалога', 'Ответ станет идеальным', 'Ничего'], correct: 1},
+    {type: 'radio', q: 'Какой тип промптинга лучше подходит для сложных математических задач?', options: ['Zero-shot', 'Chain-of-Thought (CoT)', 'Простой вопрос', 'Случайный набор слов'], correct: 1},
+    {type: 'radio', q: 'Что такое "Self-Consistency" в промптинге?', options: ['Постоянство сервера', 'Генерация нескольких путей рассуждения и выбор наиболее частого ответа', 'Одинаковый шрифт', 'Автозамена слов'], correct: 1},
+    {type: 'radio', q: 'Как правильно задать роль модели?', options: ['"Ты дурак"', '"Действуй как опытный маркетолог с 10-летним стажем"', '"Будь кем хочешь"', 'Роли не нужны'], correct: 1},
+    {type: 'radio', q: 'Что такое "Negative Prompting"?', options: ['Ругать модель', 'Указание модели, чего НЕ нужно делать или включать в ответ', 'Запрос с ошибками', 'Удаление аккаунта'], correct: 1},
+    {type: 'radio', q: 'Какой параметр отвечает за штраф за повторение слов (Frequency Penalty)?', options: ['Temperature', 'Top_p', 'Frequency Penalty', 'Max Tokens'], correct: 2},
+    {type: 'radio', q: 'Почему английский язык часто обрабатывается моделями эффективнее русского?', options: ['Русский язык запрещен', 'Большинство моделей обучались преимущественно на англоязычных данных (больше токенов на смысл)', 'В русском нет букв', 'Это миф'], correct: 1},
+    {type: 'radio', q: 'Что такое "Prompt Chaining"?', options: ['Цепь для велосипеда', 'Разбиение сложной задачи на последовательность простых промптов', 'Один огромный запрос', 'Подключение к интернету'], correct: 1},
+    {type: 'radio', q: 'Как лучше всего попросить модель проанализировать длинный документ?', options: ['Вставить весь документ сразу, даже если он больше контекста', 'Разбить на части или использовать RAG', 'Попросить угадать', 'Не анализировать'], correct: 1},
+    {type: 'radio', q: 'Что означает термин "Instruction Tuning"?', options: ['Настройка монитора', 'Дообучение модели на наборах данных формата "инструкция-ответ"', 'Ремонт клавиатуры', 'Перевод интерфейса'], correct: 1},
+    {type: 'radio', q: 'Какой символ часто используется для обозначения переменных в шаблонах промптов?', options: ['@ или {}', '#', '$', '&'], correct: 0},
+    {type: 'radio', q: 'Что такое "Meta-prompting"?', options: ['Использование ИИ для создания промптов для другого ИИ', 'Мета-теги в HTML', 'Игра', 'Вирус'], correct: 0},
+    {type: 'radio', q: 'Если модель игнорирует часть инструкции, что стоит сделать?', options: ['Удалить аккаунт', 'Переформулировать промпт, выделить важное жирным или перенести инструкцию в конец', 'Ничего', 'Написать капсом'], correct: 1},
+    {type: 'radio', q: 'Что такое "In-context learning"?', options: ['Обучение в университете', 'Способность модели учиться выполнять задачу на основе примеров внутри самого промпта без изменения весов', 'Чтение книги', 'Онлайн-курс'], correct: 1},
+    {type: 'radio', q: 'Какой главный недостаток LLM без доступа к интернету?', options: ['Они медленные', 'Их знания ограничены датой окончания обучения (Knowledge Cutoff)', 'Они не умеют писать', 'Они дорогие'], correct: 1},
+
+    // --- ЗАПОЛНЕНИЕ ПРОПУСКОВ (FILL) ~20 шт ---
+    {type: 'fill', q: '_______ — это процесс проектирования и оптимизации текстовых запросов к ИИ.', options: ['Программирование', 'Промпт-инжиниринг', 'Маркетинг', 'Дизайн'], correct: 1},
+    {type: 'fill', q: 'Для получения более детерминированных (точных) ответов параметр "Температура" следует установить ближе к _______.', options: ['1', '0', '100', '-1'], correct: 1},
+    {type: 'fill', q: 'Метод _______ предполагает включение в промпт пошагового хода решения задачи.', options: ['Zero-shot', 'Chain-of-Thought', 'Fine-tuning', 'Dropout'], correct: 1},
+    {type: 'fill', q: 'Если ИИ генерирует несуществующие факты, это явление называют _______.', options: ['иллюзией', 'галлюцинацией', 'ошибкой компиляции', 'багом'], correct: 1},
+    {type: 'fill', q: '_______ промптинг означает, что вы даете модели задачу без каких-либо примеров решения.', options: ['Few-shot', 'One-shot', 'Zero-shot', 'Multi-shot'], correct: 2},
+    {type: 'fill', q: 'Базовая формула хорошего промпта включает: Роль, Задачу, Контекст и _______.', options: ['Пароль', 'Формат вывода', 'IP-адрес', 'Цвет текста'], correct: 1},
+    {type: 'fill', q: '_______ — это минимальная смысловая единица текста, которую обрабатывает языковая модель.', options: ['Байт', 'Бит', 'Токен', 'Пиксель'], correct: 2},
+    {type: 'fill', q: 'Чтобы задать модели амплуа, в начале промпта пишут: "Ты — опытный _______" (например, юрист, врач, копирайтер).', options: ['пользователь', 'эксперт/специалист', 'робот', 'сервер'], correct: 1},
+    {type: 'fill', q: 'Параметр Max tokens ограничивает _______ генерируемого текста.', options: ['смысл', 'длину (количество)', 'язык', 'скорость интернета'], correct: 1},
+    {type: 'fill', q: '_______ (RAG) — это архитектура, при которой модель сначала ищет релевантные документы в базе знаний, а затем генерирует ответ.', options: ['Fine-tuning', 'Retrieval-Augmented Generation', 'Random Access Generator', 'Real-time AI Game'], correct: 1},
+    {type: 'fill', q: 'В отличие от fine-tuning, промпт-инжиниринг не требует изменения _______ модели.', options: ['интерфейса', 'весов (параметров)', 'цвета', 'названия'], correct: 1},
+    {type: 'fill', q: 'Если вы хотите получить ответ в виде таблицы, вам нужно явно указать это в разделе "_______".', options: ['Роль', 'Формат', 'Контекст', 'История'], correct: 1},
+    {type: 'fill', q: '_______ penalty (штраф за частотность) помогает избежать повторения одних и тех же слов в ответе модели.', options: ['Presence', 'Frequency', 'Temperature', 'Length'], correct: 1},
+    {type: 'fill', q: 'Для улучшения качества ответов сложные задачи рекомендуется разбивать на _______ подзадачи.', options: ['одну', 'несколько', 'бесконечные', 'ненужные'], correct: 1},
+    {type: 'fill', q: 'Языковые модели обучаются на огромных массивах текстовых _______.', options: ['картинок', 'данных', 'звуков', 'видео'], correct: 1},
+    {type: 'fill', q: 'Техника, при которой модель сама проверяет свой ответ на ошибки, называется Self-_______.', options: ['Destruction', 'Reflection / Correction', 'Learning', 'Generation'], correct: 1},
+    {type: 'fill', q: 'Системный промпт обычно скрыт от конечного пользователя и задает общие _______ поведения модели.', options: ['правила', 'ошибки', 'шрифты', 'пароли'], correct: 0},
+    {type: 'fill', q: 'Аббревиатура LLM расшифровывается как Large _______ Model.', options: ['Logic', 'Language', 'Linear', 'Local'], correct: 1},
+    {type: 'fill', q: 'Использование тегов (например, <context>...</context>) в промпте помогает модели лучше разделить _______ и инструкции.', options: ['экран', 'данные', 'клавиатуру', 'мышку'], correct: 1},
+    {type: 'fill', q: 'Чем выше температура, тем более _______ и разнообразным будет текст.', options: ['точным', 'креативным (случайным)', 'коротким', 'скучным'], correct: 1},
+
+    // --- МНОЖЕСТВЕННЫЙ ВЫБОР (MULTI) ~15 шт ---
+    {type: 'multi', q: 'Какие элементы входят в структуру идеального промпта?', options: ['Роль (Persona)', 'Задача (Task)', 'MAC-адрес компьютера', 'Контекст (Context)', 'Формат вывода (Format)'], correct: [0, 1, 3, 4]},
+    {type: 'multi', q: 'Выберите техники промптинга:', options: ['Zero-shot', 'Few-shot', 'Chain-of-Thought', 'Hard-drive formatting', 'Tree-of-Thought'], correct: [0, 1, 2, 4]},
+    {type: 'multi', q: 'Какие параметры можно настроить при вызове LLM через API?', options: ['Temperature', 'Max tokens', 'Top-p', 'Вес монитора', 'Frequency penalty'], correct: [0, 1, 2, 4]},
+    {type: 'multi', q: 'Что помогает снизить риск галлюцинаций модели?', options: ['Просьба ссылаться только на предоставленный текст', 'Установка температуры на максимум', 'Использование RAG', 'Требование сказать "Я не знаю", если информации нет'], correct: [0, 2, 3]},
+    {type: 'multi', q: 'Какие утверждения о токенах верны?', options: ['1 токен всегда равен 1 слову', 'Токенизация зависит от языка', 'Знаки препинания могут быть отдельными токенами', 'Токены влияют на стоимость API'], correct: [1, 2, 3]},
+    {type: 'multi', q: 'В чем преимущества промпт-инжиниринга перед Fine-tuning (дообучением)?', options: ['Не требует больших вычислительных ресурсов', 'Можно менять поведение "на лету"', 'Модель навсегда запоминает данные', 'Это быстрее и дешевле'], correct: [0, 1, 3]},
+    {type: 'multi', q: 'Какие форматы вывода можно запросить у LLM?', options: ['JSON', 'Markdown-таблица', 'XML', 'HTML-код', 'CSV'], correct: [0, 1, 2, 3, 4]},
+    {type: 'multi', q: 'Что относится к плохим практикам промптинга?', options: ['Двусмысленные формулировки', 'Отсутствие контекста', 'Четкое задание роли', 'Запрос "Сделай нормально" без уточнений'], correct: [0, 1, 3]},
+    {type: 'multi', q: 'Какие задачи хорошо решаются с помощью LLM?', options: ['Суммаризация (краткий пересказ) текста', 'Перевод', 'Точный расчет траектории ракеты в реальном времени', 'Написание кода', 'Генерация идей'], correct: [0, 1, 3, 4]},
+    {type: 'multi', q: 'Что такое Few-shot промптинг?', options: ['Обучение модели на сервере', 'Предоставление 2-5 примеров в самом запросе', 'Метод In-context learning', 'Требует изменения весов модели'], correct: [1, 2]},
+    {type: 'multi', q: 'Какие разделители полезно использовать в длинных промптах?', options: ['Тройные кавычки """', 'XML-теги (<text>)', 'Черточки ---', 'Ничего, сплошной текст'], correct: [0, 1, 2]},
+    {type: 'multi', q: 'Выберите верные утверждения о температуре (Temperature):', options: ['Значение 0 делает ответы предсказуемыми', 'Высокие значения (например, 1.5) повышают креативность', 'Температура измеряется в градусах Цельсия', 'Это гиперпараметр генерации'], correct: [0, 1, 3]},
+    {type: 'multi', q: 'Какие методы используются для работы с длинными документами?', options: ['Chunking (разбиение на части)', 'RAG', 'Вставка всего тома "Войны и мира" в zero-shot', 'Map-Reduce суммаризация'], correct: [0, 1, 3]},
+    {type: 'multi', q: 'Что включает в себя понятие "Контекст" в промпте?', options: ['Целевую аудиторию', 'Предысторию вопроса', 'Ограничения задачи', 'Пароль от базы данных'], correct: [0, 1, 2]},
+    {type: 'multi', q: 'Какие проблемы могут возникнуть при использовании LLM?', options: ['Предвзятость (Bias) в ответах', 'Галлюцинации', 'Утечка приватных данных из промпта', 'Модель всегда говорит правду'], correct: [0, 1, 2]}
+];
+
+// ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
+let currentQuestions = [];
+let score = 0;
+let timerInterval;
+let timeLeft = 20 * 60; // 20 минут в секундах
+const TOTAL_QUESTIONS_IN_TEST = 25;
+
+// ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+function startApp() {
+    const name = document.getElementById('student-name').value.trim();
+    const group = document.getElementById('group-number').value.trim();
+
+    if (!name || !group) {
+        document.getElementById('login-error').style.display = 'block';
+        return;
+    }
+
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('login-block').style.display = 'none';
+    // Словарик можно оставить видимым как справочник, либо скрыть:
+    // document.getElementById('dictionary-block').style.display = 'none'; 
+    document.getElementById('test-interface').style.display = 'block';
+
+    generateTest();
+    startTimer();
+}
+
+// ГЕНЕРАЦИЯ ТЕСТА (РАНДОМИЗАЦИЯ)
+function generateTest() {
+    // Копируем массив и перемешиваем (Алгоритм Фишера-Йетса)
+    let shuffled = [...questionBank];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    // Берем первые 25 вопросов
+    currentQuestions = shuffled.slice(0, TOTAL_QUESTIONS_IN_TEST);
+    
+    // Рендерим вопросы на странице
+    const container = document.getElementById('questions-container');
+    container.innerHTML = '';
+
+    currentQuestions.forEach((q, index) => {
+        const card = document.createElement('div');
+        card.className = 'card question-card';
+        card.id = `q-${index}`;
+        
+        let inputHTML = '';
+        
+        // Генерация HTML в зависимости от типа вопроса
+        if (q.type === 'calc') {
+            inputHTML = `
+                <div class="calc-inputs">
+                    <input type="number" step="any" id="ans-${index}" placeholder="Введите число">
+                    <input type="text" id="unit-${index}" placeholder="Единицы (если есть)" style="width:150px;">
+                </div>
+            `;
+        } else if (q.type === 'radio' || q.type === 'fill') {
+            inputHTML = `<ul class="options-list">`;
+            q.options.forEach((opt, optIndex) => {
+                inputHTML += `
+                    <li>
+                        <label>
+                            <input type="radio" name="q${index}" value="${optIndex}"> ${opt}
+                        </label>
+                    </li>`;
+            });
+            inputHTML += `</ul>`;
+        } else if (q.type === 'multi') {
+            inputHTML = `<ul class="options-list">`;
+            q.options.forEach((opt, optIndex) => {
+                inputHTML += `
+                    <li>
+                        <label>
+                            <input type="checkbox" name="q${index}" value="${optIndex}"> ${opt}
+                        </label>
+                    </li>`;
+            });
+            inputHTML += `</ul>`;
+        }
+
+        card.innerHTML = `
+            <div class="q-header">${index + 1}. ${q.q}</div>
+            <div class="q-body">${inputHTML}</div>
+            <button class="btn check-btn" onclick="checkAnswer(${index})">Проверить ответ</button>
+            <div id="fb-${index}" class="feedback"></div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+// ТАЙМЕР
+function startTimer() {
+    const timerDisplay = document.getElementById('timer');
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+        // Предупреждение красным, если осталось меньше 2 минут
+        if (timeLeft < 120) {
+            timerDisplay.style.color = '#ffcdd2';
+        }
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            finishTest(true);
+        }
+    }, 1000);
+}
+
+// ПРОВЕРКА ОТВЕТА
+function checkAnswer(index) {
+    const q = currentQuestions[index];
+    const fb = document.getElementById(`fb-${index}`);
+    const btn = document.querySelector(`#q-${index} .check-btn`);
+    
+    // Блокируем кнопку после проверки
+    btn.disabled = true;
+    
+    let isCorrect = false;
+
+    if (q.type === 'calc') {
+        const valInput = document.getElementById(`ans-${index}`).value;
+        const unitInput = document.getElementById(`unit-${index}`).value.trim();
+        
+        const val = parseFloat(valInput.replace(',', '.'));
+        
+        // Проверка числа с допуском 5% или абсолютным допуском 0.05
+        if (!isNaN(val)) {
+            const diff = Math.abs(val - q.a);
+            const tolerance = Math.max(Math.abs(q.a * 0.05), 0.05); 
+            
+            if (diff <= tolerance) {
+                // Если в задаче требуются единицы, а пользователь их не ввел
+                if (q.unit && q.unit.length > 0 && unitInput.length === 0) {
+                    fb.innerHTML = "⚠️ <strong>Ошибка оформления:</strong> Число верное, но вы забыли указать единицы измерения!";
+                    fb.className = "feedback incorrect";
+                    fb.style.display = "block";
+                    disableInputs(index);
+                    return; 
+                }
+                isCorrect = true;
+            }
+        }
+        // Блокируем инпуты
+        document.getElementById(`ans-${index}`).disabled = true;
+        document.getElementById(`unit-${index}`).disabled = true;
+
+    } else if (q.type === 'radio' || q.type === 'fill') {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        if (selected && parseInt(selected.value) === q.correct) {
+            isCorrect = true;
+        }
+        // Блокируем все радио-кнопки
+        document.querySelectorAll(`input[name="q${index}"]`).forEach(i => i.disabled = true);
+
+    } else if (q.type === 'multi') {
+        const checked = Array.from(document.querySelectorAll(`input[name="q${index}"]:checked`)).map(i => parseInt(i.value));
+        // Сравниваем массивы (должны совпадать полностью)
+        const correctSorted = [...q.correct].sort();
+        const checkedSorted = [...checked].sort();
+        
+        if (JSON.stringify(correctSorted) === JSON.stringify(checkedSorted)) {
+            isCorrect = true;
+        }
+        // Блокируем чекбоксы
+        document.querySelectorAll(`input[name="q${index}"]`).forEach(i => i.disabled = true);
+    }
+
+    // Формируем обратную связь
+    if (isCorrect) {
+        score++;
+        fb.innerHTML = `✅ <strong>Верно!</strong> Отличная работа.`;
+        fb.className = "feedback correct";
+    } else {
+        let correctAnsText = "";
+        if(q.type === 'calc') correctAnsText = `${q.a} ${q.unit ? q.unit : ''}`;
+        else if(q.type === 'radio' || q.type === 'fill') correctAnsText = q.options[q.correct];
+        else if(q.type === 'multi') correctAnsText = q.correct.map(i => q.options[i]).join(', ');
+
+        fb.innerHTML = `❌ <strong>Неверно.</strong> Правильный ответ: <strong>${correctAnsText}</strong>. <br><em>Пояснение: ${q.hint || 'Обратите внимание на этот вопрос в словаре.'}</em>`;
+        fb.className = "feedback incorrect";
+    }
+    fb.style.display = "block";
+}
+
+// Вспомогательная функция блокировки
+function disableInputs(index) {
+    const q = currentQuestions[index];
+    if (q.type === 'calc') {
+        document.getElementById(`ans-${index}`).disabled = true;
+        document.getElementById(`unit-${index}`).disabled = true;
+    } else {
+        document.querySelectorAll(`input[name="q${index}"]`).forEach(i => i.disabled = true);
+    }
+}
+
+// ЗАВЕРШЕНИЕ ТЕСТА
+function finishTest(timeOut = false) {
+    clearInterval(timerInterval);
+    document.getElementById('test-interface').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    
+    const scoreEl = document.getElementById('final-score');
+    const gradeEl = document.getElementById('final-grade');
+    const recEl = document.getElementById('final-recommendation');
+
+    scoreEl.textContent = `${score}/25`;
+
+    let grade = "";
+    let color = "";
+    let rec = "";
+
+    // Шкала оценивания согласно ТЗ
+    if (score >= 20) {
+        grade = "5 (Отлично)";
+        color = "#4caf50";
+        rec = "Превосходный результат! Вы отлично разбираетесь в основах промптинга, понимаете архитектуры LLM и умеете управлять генерацией.";
+    } else if (score >= 15) {
+        grade = "4 (Хорошо)";
+        color = "#ff9800";
+        rec = "Хороший результат! Рекомендуется повторить продвинутые техники (Chain-of-Thought, Few-shot) и параметры API (Temperature, Top-p).";
+    } else if (score >= 10) {
+        grade = "3 (Удовлетворительно)";
+        color = "#ffc107";
+        rec = "Базовые знания есть, но необходимо углубиться в тему. Повторите словарь терминов, структуру идеального промпта и методы борьбы с галлюцинациями.";
+    } else {
+        grade = "2 (Неудовлетворительно)";
+        color = "#f44336";
+        rec = "Тема усвоена слабо. Настоятельно рекомендуется внимательно изучить блок «Словарик», прочитать материалы по Prompt Engineering и пройти тест заново.";
+    }
+
+    if (timeOut) {
+        rec += "<br><br><strong>⚠️ Время, отведенное на тест, истекло.</strong>";
+    }
+
+    gradeEl.textContent = grade;
+    gradeEl.style.color = color;
+    recEl.innerHTML = rec;
+}
+
+</script>
+
+</body>
+</html>
+```
